@@ -1,3 +1,6 @@
+import collections
+
+
 def fetchHTML(url):
 
 def extractLinks(html):
@@ -8,13 +11,13 @@ def extractFacultyName(html):
 
 def storePage(url, facultyName, html):
 
-def crawler (self, seed, num_targets):
+def crawler (seed, num_targets):
     targets_found = 0
-    frontier = [seed]
+    frontier = collections.deque([seed])
     seen = {seed}
 
     while frontier:
-        url = frontier.pop()
+        url = frontier.popleft()
         html = fetchHTML(url)
         if target_page(html):
             facultyName = extractFacultyName(html)
