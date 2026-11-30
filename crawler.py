@@ -29,7 +29,24 @@ def fetchHTML(url):
 
     return response.text
 
-#def extractLinks(html):
+def extractLinks(html, url):
+    soup = BeautifulSoup(html, "html.parser")
+    links = []
+    department = urlparse(SEED_URL).path.rsplit("/", 1)[0] # "/cba/international-business-marketing"
+    host = urlparse(SEED_URL).hostname # "www.cpp.edu"
+
+    anchors = soup.find_all("a", href=True)
+    for anchor in anchors:
+        absoluteURL = urljoin(url, anchor["href"])
+        absoluteURL = urldefrag(absoluteURL)[0]
+        link = urlparse(absoluteURL)
+
+        if not link.path.endswith((".shtml", ".html")): continue 
+        if link.hostname == host and (link.path.startswith(department + "/") or link.path.startswith("/faculty/")):
+            if absoluteURL not in links:
+                links.append(absoluteURL)
+
+    return links
 
 #def target_page(html):
 
@@ -52,12 +69,12 @@ def crawler (seed, num_targets):
         else:
             facultyName = None
 
-        storePage(url, facultyName, html)
+        #storePage(url, facultyName, html)
 
         if targets_found == num_targets:
             frontier.clear()
         else:
-            links = extractLinks(html)
+            links = extractLinks(html, url)
             for link in links:
                 if link not in seen:
                     seen.add(link)
