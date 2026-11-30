@@ -48,7 +48,15 @@ def extractLinks(html, url):
 
     return links
 
-#def target_page(html):
+def target_page(html):
+    soup = BeautifulSoup(html, "html.parser")
+    text = soup.get_text(" ", strip=True).lower()
+    headings = [h.get_text(" ", strip=True).lower() for h in soup.find_all(["h2", "h3"])]
+
+    return (soup.h1 is not None and 
+            "international business" in text and
+            "college of business administration" in text and
+            "email" in headings and "office location" in headings)
 
 #def extractFacultyName(html):
 
@@ -64,7 +72,7 @@ def crawler (seed, num_targets):
         html = fetchHTML(url)
         if html is None: continue
         if target_page(html):
-            facultyName = extractFacultyName(html)
+            #facultyName = extractFacultyName(html)
             targets_found += 1
         else:
             facultyName = None
