@@ -58,7 +58,9 @@ def target_page(html):
             "college of business administration" in text and
             "email" in headings and "office location" in headings)
 
-#def extractFacultyName(html):
+def extractFacultyName(html):
+    soup = BeautifulSoup(html, "html.parser")
+    return soup.h1.get_text(" ", strip=True)
 
 #def storePage(url, facultyName, html):
 
@@ -72,7 +74,8 @@ def crawler (seed, num_targets):
         html = fetchHTML(url)
         if html is None: continue
         if target_page(html):
-            #facultyName = extractFacultyName(html)
+            facultyName = extractFacultyName(html)
+            print(facultyName)
             targets_found += 1
         else:
             facultyName = None
@@ -89,9 +92,10 @@ def crawler (seed, num_targets):
                     frontier.append(link)
 
 def main():
-    print(fetchHTML(SEED_URL))
-    print(fetchHTML("https://www.cpp.edu/cba/international-business-marketing/fake.shtml"))
-    print(fetchHTML("https://notarealsite.cpp.edu"))
+    #print(fetchHTML(SEED_URL))
+    #print(fetchHTML("https://www.cpp.edu/cba/international-business-marketing/fake.shtml"))
+    #print(fetchHTML("https://notarealsite.cpp.edu"))
+    crawler(SEED_URL, 13)
 
 if __name__ == "__main__":
     main()
