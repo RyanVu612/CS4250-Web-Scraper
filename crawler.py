@@ -19,7 +19,6 @@ DELAY = 0.5     # seconds between requests
 
 DB_NAME = "cpp"
 PAGE_SIZE = 5   # results per page
-HEADER_LABELS = {"email", "phone", "office location", "office hours"}
 STOPWORDS = set("a an and are as at be by for from has have in is it its of on or that the this to was were will with".split())
 stemmer = PorterStemmer()
 
@@ -76,16 +75,12 @@ def extractFacultyName(html):
     return soup.h1.get_text(" ", strip=True) if soup.h1 else None
 
 def extractContent(html):
-    """Searchable text only: everything except the name and the default header block."""
+    """Searchable text only: faculty body and research/course/education sidebar."""
     soup = BeautifulSoup(html, "html.parser")
     for tag in soup(["script", "style", "noscript", "nav", "header", "footer"]):
         tag.decompose()
-    if soup.h1: soup.h1.decompose()
-    for h in soup.find_all(["h2", "h3"]):
-        box = h.parent
-        if h.get_text(" ", strip=True).lower() in HEADER_LABELS and len(box.get_text(" ", strip=True)) < 200:
-            box.decompose()
-    return soup.get_text(" ", strip=True)
+    return " ".join(section.get_text(" ", strip=True)
+                    for section in soup.select(".fac-staff, aside.rightcol"))
 
 def tokenize(text):
     tokens = re.findall(r"[a-z0-9]+", text.lower())
@@ -188,6 +183,8 @@ def crawler (seed, num_targets):
                     seen.add(link)
                     frontier.append(link)
                     
+    if targets_found < num_targets:
+        raise RuntimeError(f"Incomplete crawl: found {targets_found} of {num_targets} required faculty pages.")
     computeDocNorms(db)
 
 
