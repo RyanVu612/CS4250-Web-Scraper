@@ -58,9 +58,22 @@ def target_page(html):
             "college of business administration" in text and
             "email" in headings and "office location" in headings)
 
-#def extractFacultyName(html):
+def extractFacultyName(html):
+    soup = BeautifulSoup(html, "html.parser")
+    return soup.h1.get_text(" ", strip=True) if soup.h1 else None
 
-#def storePage(url, facultyName, html):
+def storePage(url, facultyName, html):
+    client = MongoClient(host="localhost", port=27017)
+    db = client["cpp"]
+    collection = db["faculty"]
+
+    page = {
+        "url": url,
+        "facultyName": facultyName,
+        "html": html
+    }
+    collection.insert_one(page)
+    client.close()
 
 def crawler (seed, num_targets):
     targets_found = 0
@@ -72,12 +85,12 @@ def crawler (seed, num_targets):
         html = fetchHTML(url)
         if html is None: continue
         if target_page(html):
-            #facultyName = extractFacultyName(html)
+            facultyName = extractFacultyName(html)
             targets_found += 1
         else:
             facultyName = None
 
-        #storePage(url, facultyName, html)
+        storePage(url, facultyName, html)
 
         if targets_found == num_targets:
             frontier.clear()
