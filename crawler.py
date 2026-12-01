@@ -119,12 +119,15 @@ def computeDocNorms(db):
     N = db.documents.count_documents({})
     sq = Counter()
     for entry in db.inverted_index.find():
-        idf = math.log10(N / len(entry["postings"]))
+        idf = inverseDocumentFrequency(N, len(entry["postings"]))
         for p in entry["postings"]:
             sq[p["docId"]] += ((1 + math.log10(p["tf"])) * idf) ** 2
     for docId, total in sq.items():
         db.documents.update_one({"_id": docId}, {"$set": {"norm": math.sqrt(total)}})
     db.inverted_index.create_index("term")
+
+def inverseDocumentFrequency(documentCount, documentFrequency):
+    return math.log10((documentCount + 1) / (documentFrequency + 1)) + 1
 
 def makeSnippet(content, query, length=200):
     lower = content.lower()
@@ -141,7 +144,7 @@ def search(query, page=1, db=None):
     for term, tf in qtf.items():
         entry = db.inverted_index.find_one({"term": term})
         if entry is None: continue               # unseen terms are discarded
-        idf = math.log10(N / len(entry["postings"]))
+        idf = inverseDocumentFrequency(N, len(entry["postings"]))
         qw = (1 + math.log10(tf)) * idf
         qnorm += qw ** 2
         for p in entry["postings"]:
