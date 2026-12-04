@@ -11,7 +11,7 @@ from nltk.stem import PorterStemmer
 from pymongo import MongoClient
 
 SEED_URL = "https://www.cpp.edu/cba/international-business-marketing/index.shtml"
-NUM_TARGETS = 13
+NUM_TARGETS = 49
 
 HEADERS = {"User-Agent": "CS4250-Crawler"}
 TIMEOUT = 10    # seconds
